@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ sw.name }} · deadswitch status</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="center-wrap">
+    <div class="card st-{{ sw.state }}" style="max-width:480px; width:100%">
+      <div class="card-top">
+        <div>
+          <div class="dim mono" style="font-size:11px; letter-spacing:.1em">PUBLIC STATUS</div>
+          <div class="card-name" style="font-size:20px; margin-top:4px">{{ sw.name }}</div>
+        </div>
+        <span class="badge {{ sw.state }}" id="badge">{{ sw.state }}</span>
+      </div>
+      <div class="timer" id="timer">--:--</div>
+      <div class="timer-label" id="timerLabel">loading timer…</div>
+      <div class="bar"><div class="bar-fill" id="barFill" style="width:100%"></div></div>
+      <div class="mono muted" style="font-size:11px; line-height:1.7">
+        last check-in: <span id="lastSeen">{{ sw.last_checkin_at | int }}</span><br>
+        deadline: <span id="dueTs">{{ sw.next_due_at | int }}</span>
+      </div>
+      <div class="hint" style="margin-top:14px">read-only public page. this page cannot reset the timer.</div>
+    </div>
+  </div>
+  <script>
+    const info = {{ {'next_due': sw.next_due_at, 'last': sw.last_checkin_at, 'interval': sw.interval_seconds, 'grace': sw.grace_seconds, 'grace_ends': sw.next_due_at + sw.grace_seconds, 'state': sw.state} | tojson }};
+    function fmt(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return (d > 0 ? d + 'd ' : '') + (h > 0 || d > 0 ? pad(h) + ':' : '') + pad(m) + ':' + pad(s);
+    }
+    function tick() {
+      const now = Date.now() / 1000;
+      const due = info.next_due, gEnd = info.grace_ends;
+      const t = document.getElementById('timer'), l = document.getElementById('timerLabel'), b = document.getElementById('barFill');
+      if (info.state === 'paused') { t.textContent = 'PAUSED'; l.textContent = 'switch is paused'; return; }
+      if (now < due && info.state !== 'triggered') {
+        t.textContent = fmt(due - now);
+        l.textContent = 'time until next check-in is due';
+        b.style.width = Math.min(100, Math.max(0, (1 - (due - now) / info.interval) * 100)) + '%';
+      } else if (info.state === 'triggered' || (info.grace > 0 && now >= gEnd)) {
+        t.textContent = 'TRIGGERED'; t.style.color = 'var(--danger)';
+        l.textContent = 'deadline and grace period have expired';
+        b.style.width = '100%';
+      } else {
+        t.textContent = fmt(gEnd - now); t.style.color = 'var(--warn)';
+        l.textContent = 'grace period remaining before firing';
+        b.style.width = '100%';
+      }
+    }
+    function fmtDate(ts) { return new Date(ts * 1000).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'; }
+    document.getElementById('lastSeen').textContent = fmtDate(info.last);
+    document.getElementById('dueTs').textContent = fmtDate(info.next_due);
+    tick(); setInterval(tick, 1000);
+  </script>
+</body>
+</html>
