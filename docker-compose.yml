@@ -1,0 +1,12 @@
+services:
+  deadswitch:
+    build: .
+    ports:
+      - "8150:8150"
+    environment:
+      # set your own admin password before first start (or read instance/initial_password.txt)
+      DS_PASSWORD: "change-me"
+      DS_BASE_URL: "http://localhost:8150"
+    volumes:
+      - ./instance:/app/instance
+    restart: unless-stopped
