@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>sign in · deadswitch</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="center-wrap">
+    <div class="auth-card">
+      <div class="brand" style="margin-bottom:14px"><span class="brand-dot"></span>deadswitch</div>
+      <div class="muted" style="font-size:13px; margin-bottom:20px">if you stop checking in, the switch fires.</div>
+      {% if error %}<div style="color:var(--danger); font-size:12px; margin-bottom:12px">wrong password</div>{% endif %}
+      <form method="post" action="/login">
+        <input type="hidden" name="next" value="{{ request.args.get('next', '/') }}">
+        <label class="lbl" for="pw">password</label>
+        <input class="inp" id="pw" type="password" name="password" required autofocus autocomplete="current-password">
+        <button class="btn primary" style="width:100%; margin-top:18px" type="submit">unlock</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

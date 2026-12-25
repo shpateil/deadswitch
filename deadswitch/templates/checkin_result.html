@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>checked in · deadswitch</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="center-wrap">
+    <div class="card st-armed" style="max-width:440px; width:100%; text-align:center">
+      <div class="mono ac" style="font-size:11px; letter-spacing:.14em">CHECK-IN RECORDED</div>
+      <h1 class="tektur" style="font-size:24px; margin:10px 0 8px">{{ name }}</h1>
+      <p class="muted" style="margin:0 0 8px">the timer is reset and the switch is armed again.</p>
+      <p class="mono muted" style="font-size:12px">next deadline: {{ next_due | int }}</p>
+      <div style="margin-top:18px"><a class="btn" href="{{ status_url }}">open public status page</a></div>
+    </div>
+  </div>
+  <script>
+    document.querySelector('.mono.muted:last-of-type').textContent = 'next deadline: ' + new Date({{ next_due }} * 1000).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  </script>
+</body>
+</html>

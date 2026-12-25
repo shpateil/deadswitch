@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>deadswitch</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/vendor/lucide.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-dot"></span>deadswitch</div>
+    <nav class="topnav" id="topnav">
+      <button class="navbtn active" data-view="switches">switches</button>
+      <button class="navbtn" data-view="channels">channels</button>
+      <button class="navbtn" data-view="events">activity</button>
+      <button class="navbtn" data-view="settings">settings</button>
+      <button class="navbtn" id="logoutBtn" title="log out"><i data-lucide="log-out" class="icon"></i></button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- switches view -->
+    <section id="view-switches">
+      <div class="stats" id="stats"></div>
+      <div class="section-head">
+        <div class="section-title">dead man's switches</div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+          <div class="filters" id="filters">
+            <button class="chip active" data-filter="all">all</button>
+            <button class="chip" data-filter="armed">armed</button>
+            <button class="chip" data-filter="grace">grace</button>
+            <button class="chip" data-filter="triggered">triggered</button>
+            <button class="chip" data-filter="paused">paused</button>
+          </div>
+          <button class="btn primary" style="flex:0" id="newSwitchBtn"><i data-lucide="plus"></i>new switch</button>
+        </div>
+      </div>
+      <div id="switchesContainer"></div>
+    </section>
+
+    <!-- channels view -->
+    <section id="view-channels" style="display:none">
+      <div class="section-head">
+        <div>
+          <div class="section-title">delivery channels</div>
+          <div class="muted" style="font-size:12px; margin-top:4px">where alerts go when a switch crosses its deadline. retries: 4 attempts (30s, 2m, 10m backoff).</div>
+        </div>
+        <button class="btn primary" style="flex:0" id="newChannelBtn"><i data-lucide="plus"></i>add channel</button>
+      </div>
+      <div id="channelsContainer"></div>
+    </section>
+
+    <!-- events view -->
+    <section id="view-events" style="display:none">
+      <div class="section-head"><div class="section-title">activity log</div></div>
+      <div id="eventsContainer"></div>
+    </section>
+
+    <!-- settings view -->
+    <section id="view-settings" style="display:none">
+      <div class="section-head"><div class="section-title">settings &amp; api</div></div>
+      <div class="card" style="max-width:520px; margin-bottom:14px">
+        <div class="card-name">change admin password</div>
+        <div class="hint" style="margin-bottom:8px">stored hashed in the local sqlite database</div>
+        <form id="passForm">
+          <label class="lbl">current password</label>
+          <input class="inp" type="password" name="current" required autocomplete="current-password">
+          <label class="lbl">new password</label>
+          <input class="inp" type="password" name="password" required minlength="4" autocomplete="new-password">
+          <div style="margin-top:14px"><button class="btn" type="submit">update password</button></div>
+        </form>
+      </div>
+      <div class="card" style="max-width:520px">
+        <div class="card-name">bearer token access</div>
+        <div class="hint" style="margin:6px 0 12px">use your admin password as a bearer token for automation:</div>
+        <pre class="mono" style="background:var(--bg); border:1px solid var(--border); padding:12px; border-radius:6px; font-size:11px; overflow:auto; color:var(--muted)">curl -X POST https://host/api/switches/1/checkin \
+  -H "Authorization: Bearer &lt;password&gt;"</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- modals -->
+  <div class="overlay" id="modalOverlay">
+    <div class="modal" id="modalBox"></div>
+  </div>
+
+  <div id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
